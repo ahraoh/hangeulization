@@ -39,11 +39,13 @@ Input: "${text}"`;
     );
 
     const data = await response.json();
+    console.log('Gemini response:', JSON.stringify(data));
     const result = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
 
-    if (!result) return res.status(500).json({ error: 'No result from API' });
+    if (!result) return res.status(500).json({ error: 'No result', debug: JSON.stringify(data) });
     res.status(200).json({ result });
   } catch (err) {
-    res.status(500).json({ error: 'Failed to convert' });
+    console.error('Error:', err.message);
+    res.status(500).json({ error: err.message || 'Failed to convert' });
   }
 }
