@@ -26,21 +26,23 @@ Rules:
 Input: "${text}"`;
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 256 }
-        })
-      }
-    );
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 256,
+        temperature: 0.2
+      })
+    });
 
     const data = await response.json();
-    console.log('Gemini response:', JSON.stringify(data));
-    const result = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    console.log('OpenAI response:', JSON.stringify(data));
+    const result = data.choices?.[0]?.message?.content?.trim();
 
     if (!result) return res.status(500).json({ error: 'No result', debug: JSON.stringify(data) });
     res.status(200).json({ result });
